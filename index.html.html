@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude — Case Study 06 · AI Platform Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,400;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:       #090705;
+  --surface:  #100D09;
+  --card:     #17130E;
+  --border:   #251D12;
+  --coral:    #CC785C;
+  --gold:     #C4923A;
+  --amber:    #D4A853;
+  --cream:    #F2E8D9;
+  --muted:    #5E4832;
+  --text:     #BFA07A;
+  --dim:      #3D2E1E;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:17px;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── PARCHMENT GRAIN OVERLAY ────────────────────────────── */
+body::before{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23grain)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:0.6;
+}
+
+/* ── HERO ───────────────────────────────────────────────── */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:55% 45%;
+  overflow:hidden;
+}
+
+/* Warm mesh background */
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 65% at 15% 55%, #2a140822 0%, transparent 58%),
+    radial-gradient(ellipse 55% 55% at 80% 15%, #1e0e0618 0%, transparent 52%),
+    radial-gradient(ellipse 40% 40% at 55% 90%, #cc785c08 0%, transparent 45%),
+    linear-gradient(165deg, #0f0a06 0%, #070503 100%);
+}
+
+/* Diagonal rule lines — academic paper feel */
+.hero-bg::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(
+      -60deg,
+      transparent,
+      transparent 120px,
+      rgba(196,146,58,0.025) 120px,
+      rgba(196,146,58,0.025) 121px
+    );
+}
+
+/* Subtle dot grid */
+.hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle, rgba(204,120,92,0.08) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse 60% 60% at 75% 50%, black 20%, transparent 75%);
+}
+
+/* Orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:1;}
+.o1{width:650px;height:650px;background:#cc785c0c;top:-180px;right:-80px;animation:breathe 10s ease-in-out infinite alternate;}
+.o2{width:380px;height:380px;background:#c4923a0a;bottom:-60px;left:8%;animation:breathe 7s ease-in-out infinite alternate-reverse;}
+.o3{width:250px;height:250px;background:#cc785c06;top:38%;left:30%;animation:breathe 13s ease-in-out infinite alternate;}
+@keyframes breathe{0%{transform:scale(1) translate(0,0);}100%{transform:scale(1.12) translate(15px,-12px);}}
+
+/* ── HERO LEFT ───────────────────────────────────────────── */
+.hero-left{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:88px 52px 88px 88px;
+}
+
+.badge{
+  display:inline-flex;align-items:center;gap:9px;
+  background:rgba(204,120,92,.1);
+  border:1px solid rgba(204,120,92,.22);
+  border-radius:100px;padding:7px 18px;
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--coral);
+  margin-bottom:32px;width:fit-content;
+}
+.badge-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--gold);
+  animation:glow-dot 2.4s ease-in-out infinite;
+}
+@keyframes glow-dot{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(196,146,58,.5);}
+  50%{opacity:.4;box-shadow:0 0 6px 3px rgba(196,146,58,.0);}
+}
+
+.eyebrow{
+  font-family:'Syne',sans-serif;font-size:10.5px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:22px;
+}
+
+/* Logo + title row */
+.logo-title-row{display:flex;align-items:center;gap:24px;margin-bottom:22px;}
+
+.hero-title{font-family:'Playfair Display',Georgia,serif;font-weight:800;line-height:.88;letter-spacing:-.035em;}
+.hero-title .t1{font-size:clamp(78px,10vw,132px);color:var(--cream);display:block;}
+.hero-title .t2{
+  font-size:clamp(22px,3vw,38px);font-style:italic;font-weight:400;
+  color:var(--coral);display:block;margin-top:6px;letter-spacing:-.01em;
+}
+
+.hero-sub{
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:17.5px;color:var(--muted);font-style:italic;
+  line-height:1.8;max-width:500px;margin:28px 0 48px;font-weight:300;
+}
+
+/* Meta grid */
+.meta-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  max-width:480px;
+}
+.meta-cell{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  border-right:1px solid var(--border);
+}
+.meta-cell:nth-child(even){border-right:none;}
+.meta-cell:nth-last-child(-n+2){border-bottom:none;}
+.mc-label{font-family:'Syne',sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.mc-val{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--cream);}
+
+/* ── HERO RIGHT ──────────────────────────────────────────── */
+.hero-right{
+  position:relative;z-index:2;
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 48px;gap:18px;
+  background:linear-gradient(135deg,rgba(204,120,92,.04) 0%,rgba(196,146,58,.03) 100%);
+}
+
+/* Stat cards */
+.stat-card{
+  width:100%;max-width:300px;
+  background:rgba(23,19,14,.88);backdrop-filter:blur(24px);
+  border:1px solid var(--border);border-radius:14px;padding:22px 26px;
+  position:relative;overflow:hidden;
+  transition:transform .35s ease,border-color .35s ease;
+}
+.stat-card:hover{transform:translateX(-6px);border-color:rgba(204,120,92,.35);}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--coral),var(--gold));
+}
+.stat-num{
+  font-family:'Playfair Display',Georgia,serif;font-size:42px;font-weight:700;line-height:1;
+  background:linear-gradient(120deg,var(--coral),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-desc{
+  font-family:'Syne',sans-serif;font-size:10.5px;color:var(--muted);
+  margin-top:7px;letter-spacing:.07em;text-transform:uppercase;line-height:1.5;
+}
+
+/* ── LAYOUT ──────────────────────────────────────────────── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 88px;position:relative;z-index:2;}
+.sec{padding:80px 0;border-bottom:1px solid var(--border);}
+.sec:last-child{border-bottom:none;}
+
+/* Section label */
+.slabel{
+  display:flex;align-items:center;gap:12px;
+  font-family:'Syne',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--coral);margin-bottom:14px;
+}
+.slabel::before{
+  content:'';flex:0 0 28px;height:1px;
+  background:linear-gradient(90deg,var(--coral),var(--gold));
+}
+
+.sh{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(24px,2.8vw,32px);font-weight:700;
+  color:var(--cream);letter-spacing:-.02em;line-height:1.2;margin-bottom:28px;
+}
+
+/* Prose */
+.p{
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:18px;color:var(--text);line-height:1.88;
+  text-align:justify;max-width:740px;margin-bottom:20px;font-weight:300;
+}
+
+/* Highlight block */
+.hl{
+  border-left:3px solid var(--coral);
+  padding:22px 30px;
+  background:linear-gradient(90deg,rgba(204,120,92,.06) 0%,rgba(204,120,92,.02) 100%);
+  border-radius:0 10px 10px 0;
+  margin:28px 0;
+}
+.hl p{
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:18px;color:var(--cream);font-style:italic;line-height:1.8;font-weight:300;
+}
+
+/* ── FULL-WIDTH PULL QUOTE ───────────────────────────────── */
+.pq-full{
+  position:relative;
+  padding:80px 88px;text-align:center;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:linear-gradient(160deg,rgba(204,120,92,.06) 0%,rgba(196,146,58,.04) 50%,rgba(204,120,92,.03) 100%);
+  overflow:hidden;
+}
+.pq-full::before{
+  content:'\201C';
+  position:absolute;top:-20px;left:10%;
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:220px;font-weight:800;
+  color:var(--coral);opacity:.06;line-height:1;pointer-events:none;
+}
+.pq-full blockquote p{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(19px,2.6vw,26px);font-style:italic;font-weight:700;
+  color:var(--cream);line-height:1.5;max-width:800px;
+  margin:0 auto 18px;letter-spacing:-.01em;
+}
+.pq-full cite{
+  font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);
+  letter-spacing:.14em;text-transform:uppercase;font-style:normal;
+}
+
+/* ── CARDS ───────────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin:28px 0;}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;
+  transition:border-color .35s ease,transform .35s ease;
+}
+.card:hover{border-color:rgba(204,120,92,.3);transform:translateY(-3px);}
+
+.card-icon{
+  width:44px;height:44px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;margin-bottom:16px;
+}
+.ic-coral{background:rgba(204,120,92,.15);}
+.ic-gold{background:rgba(196,146,58,.15);}
+.ic-dim{background:rgba(61,46,30,.5);}
+
+.card-t{
+  font-family:'Syne',sans-serif;font-size:14.5px;font-weight:700;
+  color:var(--cream);margin-bottom:10px;
+}
+.card-p{
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:16px;color:var(--muted);line-height:1.75;font-weight:300;
+  text-align:justify;
+}
+
+/* ── WORKFLOW DIAGRAM ─────────────────────────────────────── */
+.workflow{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:44px;margin:28px 0;position:relative;overflow:hidden;
+}
+.workflow::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 55% 55% at 50% 50%,rgba(204,120,92,.05) 0%,transparent 70%);
+}
+.wf-title{
+  font-family:'Syne',sans-serif;font-size:10.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:36px;text-align:center;
+}
+
+/* Horizontal flow */
+.wf-flow{display:flex;align-items:stretch;gap:0;position:relative;z-index:1;}
+.wf-node{
+  flex:1;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:22px 20px;text-align:center;
+  transition:border-color .3s;
+  position:relative;
+}
+.wf-node:hover{border-color:rgba(204,120,92,.35);}
+.wf-node-icon{font-size:26px;margin-bottom:12px;}
+.wf-node-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--cream);margin-bottom:6px;}
+.wf-node-desc{font-family:'Crimson Pro',Georgia,serif;font-size:14px;color:var(--muted);line-height:1.6;font-weight:300;}
+
+/* Arrows between nodes */
+.wf-arrow{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 10px;flex-shrink:0;color:var(--coral);font-size:20px;opacity:.5;
+}
+
+/* Central Claude node (larger) */
+.wf-center{
+  flex:1.3;
+  background:linear-gradient(135deg,rgba(204,120,92,.12),rgba(196,146,58,.08));
+  border:2px solid rgba(204,120,92,.35);border-radius:12px;padding:22px 20px;
+  text-align:center;position:relative;
+}
+.wf-center::before{
+  content:'';position:absolute;inset:-1px;border-radius:13px;
+  background:linear-gradient(135deg,rgba(204,120,92,.3),rgba(196,146,58,.2),rgba(204,120,92,.1));
+  z-index:-1;animation:border-glow 4s ease-in-out infinite alternate;
+}
+@keyframes border-glow{0%{opacity:.4;}100%{opacity:1;}}
+.wf-center .wf-node-name{color:var(--coral);font-size:15px;}
+
+/* ── COMPARISON TABLE ─────────────────────────────────────── */
+.cmp-wrap{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;margin:28px 0;
+}
+.cmp-head{
+  display:grid;grid-template-columns:150px 1fr 1fr 1fr 1fr;
+  background:rgba(204,120,92,.07);
+  border-bottom:1px solid var(--border);
+}
+.cmp-hc{
+  padding:14px 18px;
+  font-family:'Syne',sans-serif;font-size:10.5px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+.cmp-hc:nth-child(1){color:var(--muted);}
+.cmp-hc:nth-child(2){color:var(--coral);}
+.cmp-hc:nth-child(3){color:#F0A500;}
+.cmp-hc:nth-child(4){color:#9B5DE5;}
+.cmp-hc:nth-child(5){color:#20DDBB;}
+
+.cmp-row{
+  display:grid;grid-template-columns:150px 1fr 1fr 1fr 1fr;
+  border-bottom:1px solid var(--border);
+  transition:background .2s;
+}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-row:hover{background:rgba(204,120,92,.04);}
+
+.cmp-cell{
+  padding:14px 18px;
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:15px;line-height:1.55;font-weight:300;vertical-align:top;
+}
+.cmp-cell:nth-child(1){
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
+}
+.cmp-cell:nth-child(2){color:var(--coral);}
+.cmp-cell:nth-child(3){color:#C4923A;}
+.cmp-cell:nth-child(4){color:#9B5DE5;}
+.cmp-cell:nth-child(5){color:#20DDBB;}
+
+/* Table column header labels */
+.cmp-col-labels{
+  display:grid;grid-template-columns:150px 1fr 1fr 1fr 1fr;
+  padding:0 0 6px;
+}
+
+/* ── ADOPTION SIGNAL BARS ─────────────────────────────────── */
+.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0;}
+.signal-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;
+}
+.signal-label{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--cream);margin-bottom:14px;letter-spacing:.04em;}
+.signal-row{display:flex;flex-direction:column;gap:10px;}
+.sig-item{display:flex;flex-direction:column;gap:5px;}
+.sig-name{display:flex;justify-content:space-between;font-family:'Syne',sans-serif;font-size:11px;}
+.sig-n{color:var(--text);}
+.sig-v{color:var(--coral);font-weight:700;}
+.sig-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.sig-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--coral),var(--gold));animation:grow-bar 1.6s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes grow-bar{from{width:0!important;}}
+
+/* ── TAKEAWAY ──────────────────────────────────────────────── */
+.takeaway{
+  position:relative;padding:88px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(204,120,92,.07) 0%,rgba(196,146,58,.05) 50%,rgba(204,120,92,.04) 100%);
+}
+.takeaway::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent 0%,var(--coral) 40%,var(--gold) 60%,transparent 100%);
+}
+.takeaway::after{
+  content:'VI';
+  position:absolute;right:80px;top:50%;transform:translateY(-50%);
+  font-family:'Playfair Display',Georgia,serif;font-size:220px;font-weight:800;
+  color:var(--coral);opacity:.04;line-height:1;pointer-events:none;
+}
+.tk-label{
+  font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--coral);margin-bottom:22px;position:relative;
+}
+.tk-text{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(21px,2.8vw,30px);font-weight:700;
+  color:var(--cream);line-height:1.4;letter-spacing:-.02em;
+  max-width:860px;margin-bottom:36px;position:relative;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;position:relative;}
+.tag{
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:7px 16px;border-radius:100px;border:1px solid;
+}
+.tg-c{color:var(--coral);border-color:rgba(204,120,92,.35);background:rgba(204,120,92,.09);}
+.tg-g{color:var(--gold);border-color:rgba(196,146,58,.35);background:rgba(196,146,58,.09);}
+.tg-d{color:var(--dim);border-color:rgba(61,46,30,.5);background:rgba(61,46,30,.3);color:var(--muted);}
+
+/* ── FOOTER ────────────────────────────────────────────────── */
+.footer{
+  padding:52px 88px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+  flex-wrap:wrap;gap:32px;position:relative;z-index:2;
+}
+.f-brand{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--cream);letter-spacing:.1em;}
+.f-brand span{background:linear-gradient(90deg,var(--coral),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.f-sub{font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);margin-top:6px;}
+.f-nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;}
+.f-nav a{font-family:'Syne',sans-serif;font-size:12px;color:var(--muted);text-decoration:none;transition:color .2s;}
+.f-nav a:hover,.f-nav a.on{color:var(--coral);}
+.f-refs{font-family:'Crimson Pro',Georgia,serif;font-size:13.5px;color:var(--muted);line-height:1.9;max-width:380px;font-weight:300;}
+.f-refs strong{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text);display:block;margin-bottom:7px;}
+
+/* ── DIVIDERS ──────────────────────────────────────────────── */
+.viz{height:1px;background:linear-gradient(90deg,transparent,var(--coral),var(--gold),transparent);opacity:.3;}
+
+/* ── RESPONSIVE ────────────────────────────────────────────── */
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .hero-left{padding:60px 28px;}
+  .wrap,.takeaway,.footer{padding-left:28px;padding-right:28px;}
+  .two-col,.three-col,.signal-grid{grid-template-columns:1fr;}
+  .wf-flow{flex-direction:column;}
+  .wf-arrow{transform:rotate(90deg);}
+  .cmp-head,.cmp-row{grid-template-columns:1fr;}
+  .pq-full{padding:48px 28px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ HERO -->
+<header>
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+
+    <!-- LEFT -->
+    <div class="hero-left">
+      <div class="badge"><span class="badge-dot"></span>Case Study 06 of 06</div>
+      <div class="eyebrow">AI Platform Strategy · Comparative Case Study Gallery · February 2026</div>
+
+      <div class="logo-title-row">
+        <!-- Claude logo SVG — Anthropic's starburst asterisk mark -->
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Claude by Anthropic logo">
+          <rect width="72" height="72" rx="18" fill="rgba(204,120,92,0.1)" stroke="rgba(204,120,92,0.3)" stroke-width="1.5"/>
+          <!-- Starburst / asterisk — Claude's visual identity mark -->
+          <!-- 6 spokes radiating from centre -->
+          <line x1="36" y1="14" x2="36" y2="58" stroke="url(#cg1)" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="14" y1="36" x2="58" y2="36" stroke="url(#cg1)" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="19.51" y1="19.51" x2="52.49" y2="52.49" stroke="url(#cg2)" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="52.49" y1="19.51" x2="19.51" y2="52.49" stroke="url(#cg2)" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Inner ring -->
+          <circle cx="36" cy="36" r="9" fill="rgba(204,120,92,0.2)" stroke="rgba(204,120,92,0.55)" stroke-width="1.5"/>
+          <!-- Centre dot -->
+          <circle cx="36" cy="36" r="4" fill="#CC785C"/>
+          <defs>
+            <linearGradient id="cg1" x1="36" y1="14" x2="36" y2="58" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#CC785C"/>
+              <stop offset="1" stop-color="#C4923A"/>
+            </linearGradient>
+            <linearGradient id="cg2" x1="19" y1="19" x2="53" y2="53" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#D4A853" stop-opacity="0.7"/>
+              <stop offset="1" stop-color="#CC785C" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <h1 class="hero-title">
+          <span class="t1">CLAUDE</span>
+          <span class="t2">by Anthropic</span>
+        </h1>
+      </div>
+
+      <p class="hero-sub">
+        Institutional trust as a distribution strategy. How Anthropic built a research- and enterprise-oriented AI platform that scales through professional workflows, organisational adoption, and regulated-sector alignment — rather than through consumer virality or social network effects.
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <div class="mc-label">Developer</div>
+          <div class="mc-val">Anthropic, PBC</div>
+        </div>
+        <div class="meta-cell">
+          <div class="mc-label">Founded</div>
+          <div class="mc-val">2021, San Francisco</div>
+        </div>
+        <div class="meta-cell">
+          <div class="mc-label">Primary Market</div>
+          <div class="mc-val">Enterprise &amp; Research</div>
+        </div>
+        <div class="meta-cell">
+          <div class="mc-label">Platform Type</div>
+          <div class="mc-val">Research &amp; Enterprise AI</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — stat cards -->
+    <div class="hero-right">
+      <div class="stat-card">
+        <div class="stat-num">$7.3B</div>
+        <div class="stat-desc">Total funding raised by Anthropic, including Amazon investment — 2024</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">$18B+</div>
+        <div class="stat-desc">Anthropic valuation following Amazon &amp; Google investment rounds</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">AWS</div>
+        <div class="stat-desc">Strategic cloud distribution partnership — Claude available via Amazon Bedrock</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">200K+</div>
+        <div class="stat-desc">Context window capacity — enabling full-document enterprise analysis</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════ SECTIONS -->
+<div class="wrap">
+
+<!-- §01 OVERVIEW -->
+<section class="sec">
+  <div class="slabel">Section 01</div>
+  <h2 class="sh">A Research- and Enterprise-Facing AI Platform</h2>
+  <p class="p">Claude is a large language model platform developed by Anthropic, a public benefit corporation founded in 2021 and headquartered in San Francisco, California. Anthropic was established by former members of OpenAI with an explicit organisational commitment to AI safety research, and this founding orientation has shaped Claude's design, positioning, and market strategy in ways that distinguish it from every other platform examined in this research series. Claude is not conceived primarily as a consumer entertainment product, a social network feature, or a real-time information retrieval service. It is positioned as a platform for structured reasoning, long-form analysis, and document-intensive knowledge work — attributes that make it particularly suited to the requirements of research institutions, legal and policy organisations, technology enterprises, and other knowledge-intensive environments where reliability, analytical depth, and output coherence carry professional significance.</p>
+  <p class="p">The platform reaches users through a consumer-facing web interface at claude.ai, through a developer API, and through integration into cloud infrastructure services provided by Amazon Web Services and Google Cloud. Unlike platforms that rely on a single dominant distribution channel — the social network embedding of Grok, the open-weight release strategy of DeepSeek, or the hardware-level placement of Huawei AI — Claude's distribution is multi-channel, with each channel oriented toward a different segment of its professional and institutional user base.</p>
+  <div class="hl"><p>Claude represents a model of AI platform development in which institutional trust functions as the primary distribution mechanism: adoption is earned through demonstrated reliability in professional contexts rather than accelerated through social network effects, state endorsement, or consumer-scale marketing.</p></div>
+  <p class="p" style="font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);font-style:italic;margin-top:8px;">Figure: Research-oriented AI platforms and institutional adoption pathways — showing how Claude integrates into enterprise, academic, and legal workflows rather than into consumer or infrastructure systems.</p>
+</section>
+
+<!-- §02 DIFFERENTIATION -->
+<section class="sec">
+  <div class="slabel">Section 02</div>
+  <h2 class="sh">Research and Reasoning Orientation as a Market Position</h2>
+  <p class="p">Claude's most analytically significant differentiator from competing platforms is its orientation toward depth of output rather than breadth of audience. While consumer-first AI platforms optimise for engagement, accessibility, and the frictionless satisfaction of casual queries, Claude's design prioritises extended reasoning capacity, coherent handling of long and complex documents, and structured output generation suited to analytical tasks. This orientation is not merely a technical characteristic; it is a market positioning decision that has shaped which user segments Claude can reach and through which institutional channels adoption occurs.</p>
+  <p class="p">Researchers working with large volumes of text — academic papers, legal briefs, regulatory filings, technical documentation — represent a primary adoption cohort. For this group, the capacity to reason across an extended context, to synthesise information from multiple sources within a single interaction, and to produce well-structured analytical output aligned with professional conventions is of greater practical value than the conversational fluency that drives consumer engagement metrics. Legal and policy professionals have similarly adopted Claude for document review, comparative analysis, and the drafting of structured written output where coherence and accuracy carry formal consequences.</p>
+
+  <div class="three-col">
+    <div class="card">
+      <div class="card-icon ic-coral">📄</div>
+      <div class="card-t">Academic Research</div>
+      <p class="card-p">Researchers and doctoral students use Claude for literature synthesis, document analysis, and structured writing tasks where output coherence and analytical depth are professionally essential.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-gold">⚖️</div>
+      <div class="card-t">Legal and Policy Analysis</div>
+      <p class="card-p">Legal professionals apply Claude to contract review, regulatory analysis, and comparative document work — contexts where accuracy is non-negotiable and formal output conventions must be observed.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-dim">🏢</div>
+      <div class="card-t">Enterprise Knowledge Work</div>
+      <p class="card-p">Technology enterprises and management consultancies deploy Claude for internal knowledge management, structured report generation, and complex analytical workflows that exceed the capacity of general-purpose tools.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §03 DISTRIBUTION -->
+<section class="sec">
+  <div class="slabel">Section 03</div>
+  <h2 class="sh">Distribution Through Organisational Adoption</h2>
+  <p class="p">Claude's distribution strategy is structured around the adoption patterns of professional and institutional users rather than the viral diffusion mechanisms that drive consumer AI growth. The consumer product at claude.ai functions as a visible interface for individual professional and academic users, many of whom enter the ecosystem through personal experimentation before advocating for organisational adoption. The developer API provides a programmatic access layer through which technology teams embed Claude's capabilities into internal tools, knowledge management systems, and customer-facing applications. This developer channel is analytically important: it allows Claude to distribute through the decisions of technical professionals within organisations rather than requiring individual consumer adoption at scale.</p>
+  <p class="p">The most structurally significant distribution pathway, however, is the integration of Claude into Amazon Bedrock, AWS's managed machine learning service, and into Google Cloud's Vertex AI platform. These integrations mean that enterprise clients with established cloud procurement relationships can access Claude's capabilities without engaging in a separate vendor relationship with Anthropic — a crucial friction reduction for organisations with formal procurement processes, security review requirements, and existing cloud infrastructure commitments. In this respect, Claude's distribution logic resembles Huawei AI's enterprise channel strategy more closely than it resembles ChatGPT's consumer-led growth, though the institutional context — Western cloud procurement rather than state-coordinated deployment — is fundamentally different.</p>
+  <div class="hl"><p>Claude grows through organisational adoption channels rather than through mass consumer diffusion. Enterprise contracts, cloud marketplace access, and professional tool integration are the primary mechanisms through which the platform extends its reach — a model that produces slower but more structurally durable adoption than consumer virality.</p></div>
+</section>
+
+</div><!-- /wrap -->
+
+<!-- ══════════════════════════════════════════════════════════ WORKFLOW DIAGRAM — FULL WIDTH -->
+<div class="wrap">
+<section class="sec">
+  <div class="slabel">Section 04</div>
+  <h2 class="sh">Ecosystem Integration — A Support Layer for Institutional Knowledge Work</h2>
+
+  <div class="workflow">
+    <div class="wf-title">Claude's Ecosystem Position — Enterprise and Research Workflow Integration</div>
+    <div class="wf-flow">
+      <div class="wf-node">
+        <div class="wf-node-icon">📚</div>
+        <div class="wf-node-name">Research Platforms</div>
+        <div class="wf-node-desc">Academic databases, document repositories, institutional knowledge systems</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <div class="wf-node-icon">👤</div>
+        <div class="wf-node-name">Professional User</div>
+        <div class="wf-node-desc">Researcher, analyst, lawyer, or knowledge worker with a structured task</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-center">
+        <div class="wf-node-icon">✦</div>
+        <div class="wf-node-name">CLAUDE</div>
+        <div class="wf-node-desc">Reasoning, synthesis, and structured output — deployed via API, AWS Bedrock, or claude.ai</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <div class="wf-node-icon">📊</div>
+        <div class="wf-node-name">Institutional Output</div>
+        <div class="wf-node-desc">Reports, analyses, briefs, code, and structured documents for professional use</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <div class="wf-node-icon">🏛️</div>
+        <div class="wf-node-name">Organisational Decision</div>
+        <div class="wf-node-desc">Formal decisions, published research, legal submissions, or policy recommendations</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="p">Claude's integration into the broader digital ecosystem is characterised by depth rather than breadth. It does not connect to payment systems, social networks, or public sector infrastructure in the manner that Chinese AI platforms achieve through their super-app and state coordination channels. Instead, Claude integrates into the professional software environments and cloud infrastructure that knowledge-intensive organisations already operate: productivity suites, document management systems, developer environments, and enterprise cloud platforms. This relatively focused integration scope produces a distinctive adoption profile: higher trust within professional contexts, greater willingness by regulated enterprises to deploy Claude in sensitive workflows, and slower but more stable growth compared with platforms that pursue mass consumer adoption through ambient embedding.</p>
+</section>
+
+<!-- §05 INSTITUTIONAL ALIGNMENT -->
+<section class="sec">
+  <div class="slabel">Section 05</div>
+  <h2 class="sh">Institutional Alignment and Policy Positioning</h2>
+  <p class="p">Anthropic's explicit organisational commitment to AI safety research — expressed through its Constitutional AI methodology and its published research on AI alignment — produces a form of institutional credibility that is analytically distinct from technical capability. For enterprises operating in regulated sectors such as financial services, healthcare, and law, the question of whether an AI platform has been designed with documented attention to output reliability, reduced hallucination, and structured safety evaluation is not merely a technical consideration. It is a governance consideration that affects procurement approval, legal liability, and reputational risk management. Claude's positioning as a safety-oriented platform therefore functions as a form of institutional alignment — an alignment with the risk management norms and governance expectations of the enterprise clients it seeks to serve.</p>
+  <p class="p">Anthropic has reinforced this positioning through engagement with regulatory bodies and policy institutions in both the United States and the United Kingdom. Participation in the White House AI Executive Order commitments, collaboration with the UK AI Safety Institute, and public research contributions to the field of AI governance have established Anthropic as a credible institutional actor in AI policy environments — a status that reduces regulatory friction for enterprise procurement and positions Claude favourably within frameworks that are beginning to distinguish between AI systems developed with and without structured safety programmes.</p>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-icon ic-coral">🏦</div>
+      <div class="card-t">Regulated Enterprise Adoption</div>
+      <p class="card-p">Financial services, legal firms, and healthcare organisations — sectors with formal AI governance obligations — adopt Claude as a platform whose safety orientation is compatible with their compliance requirements and risk management frameworks.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-gold">🌍</div>
+      <div class="card-t">Why This Model Faces Limits</div>
+      <p class="card-p">In markets where AI adoption is embedded in super-apps, payment systems, or national infrastructure — including China — Claude's institutional trust model finds no equivalent procurement channel. Enterprise compliance credibility does not translate into adoption in ecosystems where institutional coordination, not individual procurement, determines scale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §06 BUSINESS MODEL -->
+<section class="sec">
+  <div class="slabel">Section 06</div>
+  <h2 class="sh">Business Model and Funding Strategy</h2>
+  <p class="p">Anthropic's commercial model is structured around subscription revenue, enterprise licensing, and API consumption charges — a revenue architecture that reflects the professional and institutional character of its primary user base. The consumer product offers a tiered access model: a free tier with usage limitations, a Pro subscription for intensive individual users, and a Teams tier for small and medium-sized organisations. Enterprise licensing, negotiated through direct sales relationships and cloud marketplace procurement, constitutes the highest-value commercial segment and is the tier most directly connected to the regulated-sector clients that Claude's institutional positioning targets.</p>
+  <p class="p">The funding background of the company is substantial and strategically significant. Amazon's multi-billion dollar investment in Anthropic, which accompanied the integration of Claude into Amazon Bedrock, is not solely a financial transaction — it is a distribution partnership that places Claude within the procurement environment of the world's largest cloud provider. Google's participation in Anthropic's funding rounds similarly reflects both financial and strategic interest in Claude's institutional positioning. The result is a funding profile that connects Anthropic's AI research agenda to the commercial interests of major cloud infrastructure providers — a structural alignment that extends Claude's distribution reach without requiring the company to build equivalent cloud infrastructure independently.</p>
+  <div class="hl"><p>Anthropic's funding strategy reflects a commitment to long-term institutional trust over short-term consumer scale. The Amazon and Google investments are, in structural terms, distribution agreements as much as they are capital injections — each one extending Claude's reach into enterprise procurement channels that Anthropic could not access through direct sales alone.</p></div>
+</section>
+
+<!-- §07 ADOPTION SIGNAL -->
+<section class="sec">
+  <div class="slabel">Section 07</div>
+  <h2 class="sh">Market Adoption and Growth Pattern</h2>
+
+  <div class="signal-grid">
+    <div class="signal-card">
+      <div class="signal-label">Adoption by Sector Strength</div>
+      <div class="signal-row">
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Legal &amp; Policy</span><span class="sig-v">Strong</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:85%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Academic Research</span><span class="sig-v">Strong</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:82%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Enterprise Technology</span><span class="sig-v">Growing</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:70%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Financial Services</span><span class="sig-v">Growing</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:65%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Mass Consumer</span><span class="sig-v">Limited</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:28%;background:var(--muted);"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-label">Adoption by Geography</div>
+      <div class="signal-row">
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">North America</span><span class="sig-v">Primary</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:90%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Western Europe</span><span class="sig-v">Growing</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:68%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">Asia-Pacific (open markets)</span><span class="sig-v">Early</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:38%"></div></div>
+        </div>
+        <div class="sig-item">
+          <div class="sig-name"><span class="sig-n">China</span><span class="sig-v">Absent</span></div>
+          <div class="sig-track"><div class="sig-fill" style="width:4%;background:rgba(204,120,92,.3);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="p">Claude's adoption is concentrated in North America and Western Europe, with growth occurring primarily through enterprise contracts, organisational workflow integration, and research community adoption rather than through government procurement, national infrastructure programmes, or super-app ecosystems. This geographic and sectoral pattern reflects the alignment between Claude's institutional trust positioning and the procurement norms of the Western knowledge economy — environments in which individual organisational decisions, rather than state coordination, determine AI platform adoption at scale.</p>
+</section>
+
+<!-- §08 CONSTRAINTS -->
+<section class="sec">
+  <div class="slabel">Section 08</div>
+  <h2 class="sh">Constraints and Structural Limitations</h2>
+  <p class="p">Claude's primary structural constraint is the inverse of its core strength: a platform optimised for depth, reliability, and institutional trust adopts more slowly in segments where casual accessibility, conversational fluency, and mass-market reach are the primary adoption drivers. ChatGPT's consumer user base, built through viral growth and a broadly accessible freemium interface, dwarfs Claude's in absolute scale. Grok's inherited distribution through X exposes the platform to hundreds of millions of social media users without requiring deliberate AI product adoption. Perplexity's search-behaviour integration creates a natural entry point for users who are already engaged in habitual information retrieval. Claude does not benefit from any of these ambient distribution mechanisms — its adoption requires deliberate organisational or individual evaluation of the platform against professional criteria.</p>
+  <p class="p">Beyond its consumer adoption ceiling, Claude faces the structural limitation that no Western AI platform operating through professional and enterprise channels can avoid: the Chinese market is structurally inaccessible, not because Claude's capabilities are insufficient, but because the procurement channels, regulatory compliance frameworks, and ecosystem integrations through which AI adoption occurs in China are entirely absent. Enterprise procurement in China flows through state-coordinated channels and domestic platform relationships that a Western professional-trust model cannot replicate without fundamental operational reconstruction.</p>
+</section>
+
+<!-- §09 COMPARATIVE INSIGHT -->
+<section class="sec">
+  <div class="slabel">Section 09</div>
+  <h2 class="sh">Comparative Insight — Research-Oriented AI in a Diversified Platform Landscape</h2>
+  <p class="p">Positioned within the full landscape of AI platforms examined in this research series, Claude represents a research-centred model that is analytically distinct from each of the other platforms studied. The comparison below illustrates how the five principal AI platform models examined in this series differ across the dimensions most directly relevant to the research project's central question: why different platforms succeed in different institutional and ecosystem environments.</p>
+
+  <div class="cmp-wrap">
+    <div class="cmp-head">
+      <div class="cmp-hc">Dimension</div>
+      <div class="cmp-hc">Claude</div>
+      <div class="cmp-hc">ChatGPT</div>
+      <div class="cmp-hc">Grok</div>
+      <div class="cmp-hc">Perplexity</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Platform Model</div>
+      <div class="cmp-cell">Research &amp; enterprise AI</div>
+      <div class="cmp-cell">General-purpose consumer AI</div>
+      <div class="cmp-cell">Social-platform embedded AI</div>
+      <div class="cmp-cell">Search-centred AI</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Distribution</div>
+      <div class="cmp-cell">API, AWS Bedrock, enterprise sales</div>
+      <div class="cmp-cell">Freemium web app + Azure + API</div>
+      <div class="cmp-cell">X social platform, native feature</div>
+      <div class="cmp-cell">Web app, browser extension, API</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Adoption Mechanism</div>
+      <div class="cmp-cell">Organisational procurement &amp; workflow</div>
+      <div class="cmp-cell">Consumer virality + developer ecosystem</div>
+      <div class="cmp-cell">Platform exposure, social habit</div>
+      <div class="cmp-cell">Search behaviour displacement</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Institutional Fit</div>
+      <div class="cmp-cell">Enterprise, legal, research, regulated sectors</div>
+      <div class="cmp-cell">Open internet, broad consumer markets</div>
+      <div class="cmp-cell">Attention economies, social media users</div>
+      <div class="cmp-cell">Open internet, knowledge workers</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">China Access</div>
+      <div class="cmp-cell">Absent — no institutional pathway</div>
+      <div class="cmp-cell">Formally restricted</div>
+      <div class="cmp-cell">Structurally impossible — X is blocked</div>
+      <div class="cmp-cell">Structurally incompatible</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Key Strength</div>
+      <div class="cmp-cell">Institutional trust + analytical depth</div>
+      <div class="cmp-cell">Scale, brand recognition, openness</div>
+      <div class="cmp-cell">Real-time social data + inherited audience</div>
+      <div class="cmp-cell">Cited real-time web retrieval</div>
+    </div>
+  </div>
+
+  <p class="p">This comparison reinforces the study's core finding with specificity: each platform's adoption trajectory is shaped by the alignment between its design logic and the institutional environment it inhabits. Claude performs best in environments where organisations value formal accountability, where outputs must withstand professional scrutiny, and where AI procurement is embedded in risk governance frameworks. It encounters its limits where casual consumer accessibility, ambient platform embedding, or state-coordinated institutional deployment are the primary mechanisms of AI adoption — not because its outputs are of lesser quality, but because its institutional profile is designed for different conditions.</p>
+</section>
+
+<!-- §10 CONCLUSION -->
+<section class="sec">
+  <div class="slabel">Section 10</div>
+  <h2 class="sh">Analytical Conclusion</h2>
+  <p class="p">Claude's emergence and development within the AI platform landscape demonstrate that the path to market adoption is neither singular nor universal. In a sector dominated by narratives of consumer virality — the rapid user growth of ChatGPT, the social network distribution of Grok, the open-source diffusion of DeepSeek — Claude represents a deliberate alternative logic: the cultivation of institutional trust as a distribution mechanism, the alignment of platform design with the governance norms of professional and regulated sectors, and the patient construction of enterprise and research adoption channels that do not depend on social amplification or state endorsement.</p>
+  <p class="p">This alternative logic is not without constraints. Consumer scale, mass-market penetration, and the ambient embedding that characterises the most widely adopted AI platforms globally are not readily achievable through institutional trust alone. However, the constraints facing Claude in consumer and socially integrated markets are matched by corresponding structural advantages in the professional and regulated-sector contexts that represent the most durable and governance-aligned segment of the global AI market. The platform's adoption pattern is narrower than some of its competitors, but it is concentrated in precisely the segments — research, law, policy, regulated enterprise — where AI platform relationships are evaluated most rigorously and, once established, are most resistant to displacement.</p>
+  <div class="hl"><p>Claude's case confirms, from the institutional-trust end of the AI platform spectrum, the research project's central finding: platform success is determined not by technical capability alone but by the structural alignment between a platform's design, its distribution channels, and the institutional environments in which adoption occurs. The determinants of AI market success are, fundamentally, institutional and ecological rather than technical.</p></div>
+</section>
+
+</div><!-- /wrap -->
+
+<div class="viz"></div>
+
+<!-- ══════════════════════════════════════════════════════════ TAKEAWAY -->
+<section class="takeaway">
+  <div class="tk-label">Key Takeaway</div>
+  <p class="tk-text">Claude's market success is primarily determined by the alignment between its research and enterprise orientation, its institutional trust positioning, and the professional procurement channels of Western knowledge-intensive organisations — an alignment that produces structurally durable adoption in regulated sectors and encounters its limits precisely where institutional procurement gives way to consumer embedding or state-coordinated deployment.</p>
+  <div class="tag-row">
+    <span class="tag tg-c">Institutional Trust = Distribution</span>
+    <span class="tag tg-g">Enterprise Depth &gt; Consumer Breadth</span>
+    <span class="tag tg-c">Safety Positioning = Regulated-Sector Fit</span>
+    <span class="tag tg-d">Model Quality ≠ Market Access</span>
+  </div>
+</section>
+
+<div class="viz"></div>
+
+<!-- ══════════════════════════════════════════════════════════ PULL QUOTE -->
+<div class="pq-full">
+  <blockquote>
+    <p>"Across all six platforms examined in this series — DeepSeek, Huawei AI, ChatGPT, Perplexity, Grok, and Claude — the determinants of adoption are institutional and ecological rather than technical. The platform that succeeds is not the one with the most capable model, but the one whose design, distribution, and governance posture are most closely aligned with the institutional environment it seeks to serve."</p>
+  </blockquote>
+  <cite>AI Platform Strategy — Comparative Case Study Series, February 2026</cite>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ FOOTER -->
+<footer class="footer">
+  <div>
+    <div class="f-brand">AI Platform Gallery <span>· Series Complete · 06 of 06</span></div>
+    <div class="f-sub">Global AI Strategy · Ecosystem &amp; Market Adoption · February 2026</div>
+    <nav class="f-nav">
+      <a href="#">01 DeepSeek</a>
+      <a href="#">02 Huawei AI</a>
+      <a href="#">03 ChatGPT</a>
+      <a href="#">04 Perplexity</a>
+      <a href="#">05 Grok</a>
+      <a href="#" class="on">06 Claude</a>
+    </nav>
+  </div>
+  <div class="f-refs">
+    <strong>Sources</strong>
+    Anthropic, PBC (2023–2025). Product announcements and policy research publications.<br>
+    Amazon Web Services (2024). Amazon Bedrock — Claude integration documentation.<br>
+    Financial Times / Bloomberg (2024). Anthropic funding and valuation reporting.<br>
+    UK AI Safety Institute (2024). Frontier AI safety evaluation — Anthropic participation.<br>
+    White House Office of Science &amp; Technology Policy (2023). Voluntary AI commitments.
+  </div>
+</footer>
+
+</body>
+</html>
